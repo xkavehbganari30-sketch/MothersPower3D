@@ -87,8 +87,8 @@ func _build_hud():
 
 	_create_action_btn(act_root, "شلیک", Vector2(140, 85), Vector2(115, 115), func(): if player: player.fire_weapon())
 	_create_action_btn(act_root, "سلاح بعدی", Vector2(140, 5), Vector2(115, 65), func(): if player: player.switch_weapon())
-	_create_action_btn(act_root, "مشت و لگد", Vector2(10, 115), Vector2(115, 80), func(): if player: player.punch_kick_combo())
-	_create_action_btn(act_root, "چاقو", Vector2(10, 20), Vector2(115, 80), func():
+	_create_action_btn(act_root, "مشت و لگد", Vector2(10, 115), Vector2(130, 90), func(): if player: player.punch_kick_combo())
+	_create_action_btn(act_root, "چاقو", Vector2(10, 20), Vector2(130, 90), func():
 		if player:
 			player.current_weapon = 3
 			player.fire_weapon()
