@@ -128,11 +128,11 @@ weapon_label.text = "سلاح: %s | تیر: %s" % [w_name, ammo_txt]
 
 func start_opening_cutscene():
 dialogue_lines = [
-{"name": "جواد (پارک)", "portrait": "res://assets/portraits/javad.png", "text": "آراد، رها! مواظب باشید زیاد دور نشید بابا..."},
-{"name": "افراد یونس", "portrait": "res://assets/portraits/enemy.png", "text": "بچه‌ها رو بردارید! دستور یونس اینه، معطل نکنید!"},
-{"name": "دکتر معراج (بیمارستان)", "portrait": "res://assets/portraits/meraj.png", "text": "محدثه خانم نگران نباشید، گلوله به نقاط حیاتی جواد نخورده، الان تحت مراقبته."},
-{"name": "یونس (تماس تلفنی)", "portrait": "res://assets/portraits/younes.png", "text": "اگه آراد و رها رو سالم می‌خوای، مدارکی که دستت هست رو بیار... وگرنه دیگه رنگشون رو نمی‌بینی!"},
-{"name": "محدثه", "portrait": "res://assets/portraits/mohaddeseh.png", "text": "قسم می‌خورم تک‌تک‌تون رو پیدا می‌کنم و بچه‌هام رو پس می‌گیرم!"}
+{"name": "جواد (پارک)", "portrait": "res://assets/portraits/javad.jpg", "text": "آراد، رها! مواظب باشید زیاد دور نشید بابا..."},
+{"name": "افراد یونس", "portrait": "res://assets/portraits/enemy.jpg", "text": "بچه‌ها رو بردارید! دستور یونس اینه، معطل نکنید!"},
+{"name": "دکتر معراج (بیمارستان)", "portrait": "res://assets/portraits/meraj.jpg", "text": "محدثه خانم نگران نباشید، گلوله به نقاط حیاتی جواد نخورده، الان تحت مراقبته."},
+{"name": "یونس (تماس تلفنی)", "portrait": "res://assets/portraits/younes.jpg", "text": "اگه آراد و رها رو سالم می‌خوای، مدارکی که دستت هست رو بیار... وگرنه دیگه رنگشون رو نمی‌بینی!"},
+{"name": "محدثه", "portrait": "res://assets/portraits/mohaddeseh.jpg", "text": "قسم می‌خورم تک‌تک‌تون رو پیدا می‌کنم و بچه‌هام رو پس می‌گیرم!"}
 ]
 current_line_idx = 0
 _show_dialogue_line()
