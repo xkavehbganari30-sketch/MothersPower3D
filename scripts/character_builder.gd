@@ -2,72 +2,46 @@ extends Node3D
 
 @export var character_name: String = "Mohaddeseh"
 @export var portrait_path: String = "res://assets/portraits/mohaddeseh.jpg"
-@export var outfit_color: Color = Color(0.18, 0.22, 0.28)
-@export var accent_color: Color = Color(0.65, 0.15, 0.25)
-@export var is_boss: bool = false
-@export var character_scale: float = 1.0
-@export var has_weapon: bool = true
+@export var tint_color: Color = Color(1.0, 1.0, 1.0)
+@export var scale_factor: float = 1.0
+
+var anim_player: AnimationPlayer
+var model_instance: Node3D
 
 func _ready():
-	var s = 1.18 if is_boss else character_scale
-	var root = Node3D.new()
-	root.scale = Vector3(s, s, s)
-	add_child(root)
+	var model_path = "res://assets/models/soldier.glb"
+	if ResourceLoader.exists(model_path):
+		var scene = load(model_path) as PackedScene
+		if scene:
+			model_instance = scene.instantiate()
+			model_instance.scale = Vector3.ONE * scale_factor
+			model_instance.rotation_degrees = Vector3(0, 180, 0)
+			add_child(model_instance)
+			anim_player = _find_anim_player(model_instance)
+			if anim_player and anim_player.has_animation("Idle"):
+				anim_player.play("Idle")
+			_apply_tint(model_instance, tint_color)
 
-	var body_mat = StandardMaterial3D.new()
-	body_mat.albedo_color = outfit_color
-	var leg_mat = StandardMaterial3D.new()
-	leg_mat.albedo_color = Color(0.12, 0.12, 0.15)
-	var skin_mat = StandardMaterial3D.new()
-	skin_mat.albedo_color = Color(0.85, 0.68, 0.55)
-	var acc_mat = StandardMaterial3D.new()
-	acc_mat.albedo_color = accent_color
+func play_anim(anim_name: String):
+	if anim_player and anim_player.has_animation(anim_name):
+		if anim_player.current_animation != anim_name:
+			anim_player.play(anim_name)
 
-	# تنه و دستمال گردن
-	root.add_child(_make_box(Vector3(0.46, 0.62, 0.26), Vector3(0, 1.15, 0), body_mat))
-	root.add_child(_make_box(Vector3(0.48, 0.12, 0.28), Vector3(0, 1.42, 0), acc_mat))
+func _find_anim_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node
+	for c in node.get_children():
+		var res = _find_anim_player(c)
+		if res:
+			return res
+	return null
 
-	# پاها
-	root.add_child(_make_box(Vector3(0.16, 0.78, 0.18), Vector3(-0.13, 0.42, 0), leg_mat))
-	root.add_child(_make_box(Vector3(0.16, 0.78, 0.18), Vector3(0.13, 0.42, 0), leg_mat))
-
-	# دست‌ها
-	root.add_child(_make_box(Vector3(0.13, 0.56, 0.14), Vector3(-0.32, 1.15, 0), body_mat))
-	if has_weapon:
-		root.add_child(_make_box(Vector3(0.13, 0.14, 0.52), Vector3(0.32, 1.28, -0.18), body_mat))
-		var gun_mat = StandardMaterial3D.new()
-		gun_mat.albedo_color = Color(0.1, 0.1, 0.12)
-		gun_mat.metallic = 0.8
-		root.add_child(_make_box(Vector3(0.06, 0.09, 0.55), Vector3(0.32, 1.28, -0.45), gun_mat))
-	else:
-		root.add_child(_make_box(Vector3(0.13, 0.56, 0.14), Vector3(0.32, 1.15, 0), body_mat))
-
-	# سر و چهره
-	var head = MeshInstance3D.new()
-	var h_mesh = SphereMesh.new()
-	h_mesh.radius = 0.16
-	head.mesh = h_mesh
-	head.material_override = skin_mat
-	head.position = Vector3(0, 1.65, 0)
-	root.add_child(head)
-
-	if ResourceLoader.exists(portrait_path):
-		var face = MeshInstance3D.new()
-		var quad = QuadMesh.new()
-		quad.size = Vector2(0.24, 0.26)
-		face.mesh = quad
-		face.position = Vector3(0, 1.65, -0.165)
-		face.rotation_degrees = Vector3(0, 180, 0)
-		var f_mat = StandardMaterial3D.new()
-		f_mat.albedo_texture = load(portrait_path)
-		face.material_override = f_mat
-		root.add_child(face)
-
-func _make_box(sz: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
-	var m = MeshInstance3D.new()
-	var b = BoxMesh.new()
-	b.size = sz
-	m.mesh = b
-	m.material_override = mat
-	m.position = pos
-	return m
+func _apply_tint(node: Node, col: Color):
+	if node is MeshInstance3D:
+		var mat = node.get_active_material(0)
+		if mat and mat is StandardMaterial3D:
+			var dup = mat.duplicate()
+			dup.albedo_color = col
+			node.set_surface_override_material(0, dup)
+	for c in node.get_children():
+		_apply_tint(c, col)

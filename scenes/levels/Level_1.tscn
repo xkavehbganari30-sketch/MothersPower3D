@@ -1,16 +1,15 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/hud_controller.gd" id="2_hud"]
 [ext_resource type="Script" path="res://scripts/enemy_ai.gd" id="3_enemy"]
-[ext_resource type="Script" path="res://scripts/character_builder.gd" id="4_char"]
-[ext_resource type="Script" path="res://scripts/park_cutscene.gd" id="5_park"]
-[ext_resource type="Script" path="res://scripts/hospital_cutscene.gd" id="6_hosp"]
+[ext_resource type="Script" path="res://scripts/character_builder.gd" id="4_builder"]
+[ext_resource type="Script" path="res://scripts/level1_director.gd" id="5_director"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
-sky_top_color = Color(0.18, 0.28, 0.45, 1)
-sky_horizon_color = Color(0.62, 0.55, 0.48, 1)
-ground_horizon_color = Color(0.35, 0.3, 0.25, 1)
+sky_top_color = Color(0.15, 0.25, 0.42, 1)
+sky_horizon_color = Color(0.78, 0.62, 0.48, 1)
+ground_horizon_color = Color(0.42, 0.35, 0.28, 1)
 
 [sub_resource type="Sky" id="Sky_1"]
 sky_material = SubResource("ProceduralSkyMaterial_1")
@@ -19,187 +18,49 @@ sky_material = SubResource("ProceduralSkyMaterial_1")
 background_mode = 2
 sky = SubResource("Sky_1")
 tonemap_mode = 2
-glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.65, 0.58, 0.5, 1)
+fog_density = 0.006
 
-[sub_resource type="StandardMaterial3D" id="Mat_Ground"]
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
 albedo_color = Color(0.24, 0.23, 0.21, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.38, 0.34, 0.30, 1)
+roughness = 0.8
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
-size = Vector3(50, 1, 70)
+size = Vector3(90, 1, 90)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ground"]
-material = SubResource("Mat_Ground")
-size = Vector3(50, 1, 70)
-
-[sub_resource type="StandardMaterial3D" id="Mat_Wall"]
-albedo_color = Color(0.36, 0.28, 0.22, 1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_wall_side"]
-size = Vector3(2, 6, 70)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_side"]
-material = SubResource("Mat_Wall")
-size = Vector3(2, 6, 70)
+size = Vector3(90, 1, 90)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_cover"]
-size = Vector3(3.5, 1.4, 1.2)
+size = Vector3(4, 2.5, 1.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_cover"]
-material = SubResource("Mat_Wall")
-size = Vector3(3.5, 1.4, 1.2)
+size = Vector3(4, 2.5, 1.2)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_char"]
 radius = 0.4
 height = 1.8
 
-[sub_resource type="StandardMaterial3D" id="Mat_Grass"]
-albedo_color = Color(0.16, 0.48, 0.2, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_grass"]
-material = SubResource("Mat_Grass")
-size = Vector3(32, 0.4, 32)
-
-[sub_resource type="StandardMaterial3D" id="Mat_Wood"]
-albedo_color = Color(0.45, 0.26, 0.12, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bench"]
-material = SubResource("Mat_Wood")
-size = Vector3(2.4, 0.5, 0.7)
-
-[sub_resource type="StandardMaterial3D" id="Mat_HospFloor"]
-albedo_color = Color(0.84, 0.88, 0.9, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hosp_floor"]
-material = SubResource("Mat_HospFloor")
-size = Vector3(14, 0.4, 14)
-
-[sub_resource type="StandardMaterial3D" id="Mat_HospWall"]
-albedo_color = Color(0.75, 0.86, 0.85, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hosp_wall"]
-material = SubResource("Mat_HospWall")
-size = Vector3(14, 4.5, 0.4)
-
-[sub_resource type="StandardMaterial3D" id="Mat_Bed"]
-albedo_color = Color(0.95, 0.96, 0.98, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bed"]
-material = SubResource("Mat_Bed")
-size = Vector3(1.2, 0.65, 2.3)
-
 [node name="Level_1" type="Node3D"]
+
+[node name="Director" type="Node3D" parent="."]
+script = ExtResource("5_director")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_1")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 18, 0)
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 20, 0)
+light_energy = 1.4
 shadow_enabled = true
 
-[node name="ParkCutscene" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, 0)
-script = ExtResource("5_park")
-
-[node name="ParkGrass" type="MeshInstance3D" parent="ParkCutscene"]
-mesh = SubResource("BoxMesh_grass")
-
-[node name="ParkBench" type="MeshInstance3D" parent="ParkCutscene"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 1.6)
-mesh = SubResource("BoxMesh_bench")
-
-[node name="CutsceneCamera" type="Camera3D" parent="ParkCutscene"]
-transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 2.5, 5.2)
-current = true
-
-[node name="Javad" type="Node3D" parent="ParkCutscene"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.2, 0.6)
-script = ExtResource("4_char")
-character_name = "جواد"
-portrait_path = "res://assets/portraits/javad.jpg"
-outfit_color = Color(0.2, 0.35, 0.55, 1)
-accent_color = Color(0.8, 0.8, 0.8, 1)
-has_weapon = false
-
-[node name="Kid_Arad" type="Node3D" parent="ParkCutscene"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.2, 0.2, -0.8)
-script = ExtResource("4_char")
-character_name = "آراد"
-portrait_path = "res://assets/portraits/kids.jpg"
-outfit_color = Color(0.85, 0.35, 0.15, 1)
-accent_color = Color(0.2, 0.5, 0.9, 1)
-character_scale = 0.62
-has_weapon = false
-
-[node name="Kid_Raha" type="Node3D" parent="ParkCutscene"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.2, 0.2, -0.8)
-script = ExtResource("4_char")
-character_name = "رها"
-portrait_path = "res://assets/portraits/kids.jpg"
-outfit_color = Color(0.85, 0.25, 0.55, 1)
-accent_color = Color(0.95, 0.8, 0.2, 1)
-character_scale = 0.58
-has_weapon = false
-
-[node name="Kidnapper1" type="Node3D" parent="ParkCutscene"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.2, -6.5)
-script = ExtResource("4_char")
-character_name = "آدم‌ربا ۱"
-portrait_path = "res://assets/portraits/abolfazl.jpg"
-outfit_color = Color(0.12, 0.12, 0.12, 1)
-accent_color = Color(0.6, 0.1, 0.1, 1)
-
-[node name="Kidnapper2" type="Node3D" parent="ParkCutscene"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.2, -6.5)
-script = ExtResource("4_char")
-character_name = "آدم‌ربا ۲"
-portrait_path = "res://assets/portraits/milad.jpg"
-outfit_color = Color(0.12, 0.12, 0.12, 1)
-accent_color = Color(0.6, 0.1, 0.1, 1)
-
-[node name="HospitalCutscene" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140, 0, 0)
-script = ExtResource("6_hosp")
-
-[node name="HospFloor" type="MeshInstance3D" parent="HospitalCutscene"]
-mesh = SubResource("BoxMesh_hosp_floor")
-
-[node name="HospBackWall" type="MeshInstance3D" parent="HospitalCutscene"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -4)
-mesh = SubResource("BoxMesh_hosp_wall")
-
-[node name="HospBed" type="MeshInstance3D" parent="HospitalCutscene"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.5, -1.2)
-mesh = SubResource("BoxMesh_bed")
-
-[node name="HospitalCamera" type="Camera3D" parent="HospitalCutscene"]
-transform = Transform3D(1, 0, 0, 0, 0.951057, 0.309017, 0, -0.309017, 0.951057, 0, 2.2, 4.2)
-
-[node name="JavadBed" type="Node3D" parent="HospitalCutscene"]
-transform = Transform3D(1, 0, 0, 0, 0.0871557, 0.996195, 0, -0.996195, 0.0871557, -1.6, 0.95, -2.1)
-script = ExtResource("4_char")
-character_name = "جواد (بستری)"
-portrait_path = "res://assets/portraits/javad.jpg"
-outfit_color = Color(0.65, 0.8, 0.88, 1)
-accent_color = Color(0.85, 0.2, 0.2, 1)
-has_weapon = false
-
-[node name="DrMeraj" type="Node3D" parent="HospitalCutscene"]
-transform = Transform3D(-0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866025, -0.3, 0.2, -0.8)
-script = ExtResource("4_char")
-character_name = "دکتر معراج"
-portrait_path = "res://assets/portraits/meraj.jpg"
-outfit_color = Color(0.95, 0.95, 0.97, 1)
-accent_color = Color(0.15, 0.55, 0.65, 1)
-has_weapon = false
-
-[node name="MohaddesehHosp" type="Node3D" parent="HospitalCutscene"]
-transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, 1.3, 0.2, -0.3)
-script = ExtResource("4_char")
-character_name = "محدثه"
-portrait_path = "res://assets/portraits/mohaddeseh.jpg"
-outfit_color = Color(0.15, 0.2, 0.28, 1)
-accent_color = Color(0.75, 0.15, 0.25, 1)
-has_weapon = false
+[node name="CutsceneCamera" type="Camera3D" parent="."]
+transform = Transform3D(0.92, -0.15, 0.36, 0, 0.92, 0.39, -0.39, -0.36, 0.85, 4.5, 3.2, 8.5)
 
 [node name="Ground" type="StaticBody3D" parent="."]
 
@@ -208,138 +69,99 @@ shape = SubResource("BoxShape3D_ground")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
 mesh = SubResource("BoxMesh_ground")
-
-[node name="WallLeft" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 3, 0)
-
-[node name="Col" type="CollisionShape3D" parent="WallLeft"]
-shape = SubResource("BoxShape3D_wall_side")
-
-[node name="Mesh" type="MeshInstance3D" parent="WallLeft"]
-mesh = SubResource("BoxMesh_wall_side")
-
-[node name="WallRight" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3, 0)
-
-[node name="Col" type="CollisionShape3D" parent="WallRight"]
-shape = SubResource("BoxShape3D_wall_side")
-
-[node name="Mesh" type="MeshInstance3D" parent="WallRight"]
-mesh = SubResource("BoxMesh_wall_side")
+surface_material_override/0 = SubResource("Mat_ground")
 
 [node name="Cover1" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.7, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.25, -3)
 
-[node name="Col" type="CollisionShape3D" parent="Cover1"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cover1"]
 shape = SubResource("BoxShape3D_cover")
 
-[node name="Mesh" type="MeshInstance3D" parent="Cover1"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Cover1"]
 mesh = SubResource("BoxMesh_cover")
+surface_material_override/0 = SubResource("Mat_wall")
 
 [node name="Cover2" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 0.7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 1.25, -8)
 
-[node name="Col" type="CollisionShape3D" parent="Cover2"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cover2"]
 shape = SubResource("BoxShape3D_cover")
 
-[node name="Mesh" type="MeshInstance3D" parent="Cover2"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Cover2"]
 mesh = SubResource("BoxMesh_cover")
-
-[node name="Cover3" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0.7, -10)
-
-[node name="Col" type="CollisionShape3D" parent="Cover3"]
-shape = SubResource("BoxShape3D_cover")
-
-[node name="Mesh" type="MeshInstance3D" parent="Cover3"]
-mesh = SubResource("BoxMesh_cover")
+surface_material_override/0 = SubResource("Mat_wall")
 
 [node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 5)
 script = ExtResource("1_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
 position = Vector3(0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_char")
 
-[node name="Visual" type="Node3D" parent="Player"]
-script = ExtResource("4_char")
-character_name = "محدثه"
+[node name="CharacterVisual" type="Node3D" parent="Player"]
+script = ExtResource("4_builder")
+character_name = "Mohaddeseh"
 portrait_path = "res://assets/portraits/mohaddeseh.jpg"
-outfit_color = Color(0.15, 0.2, 0.28, 1)
-accent_color = Color(0.75, 0.15, 0.25, 1)
+tint_color = Color(0.85, 0.35, 0.45, 1)
 
 [node name="CameraPivot" type="Node3D" parent="Player"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Player/CameraPivot"]
-transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0.55, 0.45, 3.0)
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0.7, 0.5, 3.4)
 
 [node name="AimRay" type="RayCast3D" parent="Player/CameraPivot/Camera3D"]
-target_position = Vector3(0, 0, -50)
+target_position = Vector3(0, 0, -60)
 
 [node name="MuzzleFlash" type="OmniLight3D" parent="Player"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.3, -0.8)
 light_color = Color(1, 0.75, 0.3, 1)
-light_energy = 4.0
+light_energy = 5.0
 
-[node name="Guard_1" type="CharacterBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.5, 4)
+[node name="Guard1" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.0, -7)
 script = ExtResource("3_enemy")
-enemy_name = "نگهبان اول"
-max_health = 80
-damage = 10
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Guard_1"]
-position = Vector3(0, 0.9, 0)
-shape = SubResource("CapsuleShape3D_char")
-
-[node name="Visual" type="Node3D" parent="Guard_1"]
-script = ExtResource("4_char")
-character_name = "نگهبان"
-portrait_path = "res://assets/portraits/abolfazl.jpg"
-outfit_color = Color(0.25, 0.25, 0.22, 1)
-accent_color = Color(0.1, 0.1, 0.1, 1)
-
-[node name="Guard_2" type="CharacterBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.5, -5)
-script = ExtResource("3_enemy")
-enemy_name = "نگهبان دوم"
+enemy_name = "نگهبان انبار ۱"
 max_health = 90
-damage = 12
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Guard_2"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Guard1"]
 position = Vector3(0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_char")
 
-[node name="Visual" type="Node3D" parent="Guard_2"]
-script = ExtResource("4_char")
-character_name = "نگهبان"
-portrait_path = "res://assets/portraits/milad.jpg"
-outfit_color = Color(0.22, 0.26, 0.22, 1)
-accent_color = Color(0.1, 0.1, 0.1, 1)
+[node name="EnemyVisual" type="Node3D" parent="Guard1"]
+script = ExtResource("4_builder")
+tint_color = Color(0.45, 0.45, 0.45, 1)
+
+[node name="Guard2" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.0, -12)
+script = ExtResource("3_enemy")
+enemy_name = "نگهبان انبار ۲"
+max_health = 90
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Guard2"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_char")
+
+[node name="EnemyVisual" type="Node3D" parent="Guard2"]
+script = ExtResource("4_builder")
+tint_color = Color(0.45, 0.45, 0.45, 1)
 
 [node name="Boss_Masoum" type="CharacterBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -20)
 script = ExtResource("3_enemy")
 enemy_name = "معصوم (غول مرحله ۱)"
-max_health = 240
-move_speed = 3.5
-damage = 18
-fire_cooldown = 1.3
+max_health = 280
 is_boss = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Boss_Masoum"]
 position = Vector3(0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_char")
 
-[node name="Visual" type="Node3D" parent="Boss_Masoum"]
-script = ExtResource("4_char")
-character_name = "معصوم"
-portrait_path = "res://assets/portraits/younes.jpg"
-outfit_color = Color(0.35, 0.1, 0.1, 1)
-accent_color = Color(0.85, 0.65, 0.1, 1)
-is_boss = true
+[node name="EnemyVisual" type="Node3D" parent="Boss_Masoum"]
+script = ExtResource("4_builder")
+tint_color = Color(0.9, 0.2, 0.2, 1)
+scale_factor = 1.15
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("2_hud")

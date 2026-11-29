@@ -30,6 +30,24 @@ jobs:
           unzip -q Godot_v4.4.1-stable_export_templates.tpz
           mv templates/* ~/.local/share/godot/export_templates/4.4.1.stable/
 
+      - name: Download 3D Human Models & Audio SFX
+        run: |
+          mkdir -p assets/models assets/audio
+          wget -q -O assets/models/soldier.glb https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb
+          python3 -c '
+          import wave, struct, math, random
+          def make_wav(fn_name, dur, fn):
+              with wave.open(fn_name, "w") as f:
+                  f.setnchannels(1); f.setsampwidth(2); f.setframerate(22050)
+                  for i in range(int(22050 * dur)):
+                      t = i / 22050.0
+                      v = max(-1.0, min(1.0, fn(t)))
+                      f.writeframes(struct.pack("<h", int(v * 32767)))
+          make_wav("assets/audio/gunshot.wav", 0.35, lambda t: random.uniform(-1,1)*math.exp(-t*18) + 0.4*math.sin(2*math.pi*110*t)*math.exp(-t*25))
+          make_wav("assets/audio/melee.wav", 0.2, lambda t: math.sin(2*math.pi*(300 - t*800)*t)*math.exp(-t*15))
+          make_wav("assets/audio/action_bgm.wav", 8.0, lambda t: 0.25*math.sin(2*math.pi*55*t)*(0.5+0.5*math.sin(2*math.pi*2*t)) + 0.15*math.sin(2*math.pi*82.4*t)*(1 if int(t*4)%2==0 else 0.2))
+          '
+
       - name: Generate Release Keystore & Export APK
         run: |
           keytool -genkey -v -keystore release.keystore -alias motherspower -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=MothersPower,O=Game,C=IR"
