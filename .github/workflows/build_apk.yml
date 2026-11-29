@@ -30,10 +30,25 @@ jobs:
           unzip -q Godot_v4.4.1-stable_export_templates.tpz
           mv templates/* ~/.local/share/godot/export_templates/4.4.1.stable/
 
-      - name: Download 3D Human Models & Audio SFX
+      - name: Generate Persian Voiceovers, Realistic SFX & 3D Human Models
         run: |
-          mkdir -p assets/models assets/audio
-          wget -q -O assets/models/soldier.glb https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb
+          mkdir -p assets/models assets/audio/voices
+          pip install -q edge-tts
+          
+          # دانلود مدل سه‌بعدی پایه انسان دارای اسکلت و انیمیشن
+          wget -q -O assets/models/human_rig.glb https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Xbot.glb
+          
+          # تولید دیالوگ‌های صوتی واقعی فارسی برای شخصیت‌ها
+          edge-tts --voice fa-IR-FaridNeural --text "آراد جان، رها جان، مواظب باشید بابا، زیاد از من دور نشید." --write-media assets/audio/voices/v1_javad.mp3
+          edge-tts --voice fa-IR-FaridNeural --text "تکون نخور! بچه‌ها رو بندازید تو ماشین! زود باشید!" --write-media assets/audio/voices/v2_thug.mp3
+          edge-tts --voice fa-IR-DilaraNeural --text "بابا! کمک! بابا نذار ما رو ببرن!" --write-media assets/audio/voices/v3_kids.mp3
+          edge-tts --voice fa-IR-FaridNeural --text "محدثه خانم خونسرد باشید، گلوله رو خارج کردیم و حال جواد رو به بهبوده." --write-media assets/audio/voices/v4_meraj.mp3
+          edge-tts --voice fa-IR-FaridNeural --text "الو محدثه خانم، اگه آراد و رها رو سالم می‌خوای مدارک رو بیار، وگرنه دیگه نمی‌بینیشون!" --write-media assets/audio/voices/v5_younes.mp3
+          edge-tts --voice fa-IR-DilaraNeural --text "قسم می‌خورم تک تکتون رو پیدا می‌کنم و بچه‌هام رو پس می‌گیرم یونس!" --write-media assets/audio/voices/v6_mohaddeseh.mp3
+          edge-tts --voice fa-IR-FaridNeural --text "خواهر این کلاشینکف و کلت صداخفه‌کن رو بگیر. پایگاه اولشون دست معصومه، مراقب باش." --write-media assets/audio/voices/v7_milad.mp3
+          edge-tts --voice fa-IR-DilaraNeural --text "یافتمت معصوم! بگو بچه‌هام رو کجا بردن!" --write-media assets/audio/voices/v8_boss.mp3
+
+          # تولید افکت‌های صوتی واقعی شلیک، انفجار، ضربه چاقو و موسیقی متن
           python3 -c '
           import wave, struct, math, random
           def make_wav(fn_name, dur, fn):
@@ -43,9 +58,11 @@ jobs:
                       t = i / 22050.0
                       v = max(-1.0, min(1.0, fn(t)))
                       f.writeframes(struct.pack("<h", int(v * 32767)))
-          make_wav("assets/audio/gunshot.wav", 0.35, lambda t: random.uniform(-1,1)*math.exp(-t*18) + 0.4*math.sin(2*math.pi*110*t)*math.exp(-t*25))
-          make_wav("assets/audio/melee.wav", 0.2, lambda t: math.sin(2*math.pi*(300 - t*800)*t)*math.exp(-t*15))
-          make_wav("assets/audio/action_bgm.wav", 8.0, lambda t: 0.25*math.sin(2*math.pi*55*t)*(0.5+0.5*math.sin(2*math.pi*2*t)) + 0.15*math.sin(2*math.pi*82.4*t)*(1 if int(t*4)%2==0 else 0.2))
+          make_wav("assets/audio/gun_pistol.wav", 0.3, lambda t: random.uniform(-1,1)*math.exp(-t*22) + 0.5*math.sin(2*math.pi*140*t)*math.exp(-t*30))
+          make_wav("assets/audio/gun_rifle.wav", 0.35, lambda t: random.uniform(-1,1)*math.exp(-t*15) + 0.6*math.sin(2*math.pi*95*t)*math.exp(-t*20))
+          make_wav("assets/audio/explosion.wav", 1.4, lambda t: random.uniform(-1,1)*math.exp(-t*3.0)*math.sin(2*math.pi*40*t))
+          make_wav("assets/audio/melee.wav", 0.22, lambda t: math.sin(2*math.pi*(350 - t*900)*t)*math.exp(-t*14))
+          make_wav("assets/audio/action_bgm.wav", 8.0, lambda t: 0.22*math.sin(2*math.pi*55*t)*(0.5+0.5*math.sin(2*math.pi*2*t)) + 0.14*math.sin(2*math.pi*82.4*t)*(1 if int(t*4)%2==0 else 0.25))
           '
 
       - name: Generate Release Keystore & Export APK
