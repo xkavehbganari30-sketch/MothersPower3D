@@ -3,6 +3,7 @@ extends CanvasLayer
 @export var player_path: NodePath
 var player: Node
 var park_scene: Node
+var hospital_scene: Node
 var player_cam: Camera3D
 
 var health_bar: ProgressBar
@@ -24,6 +25,7 @@ func _ready():
 	if player:
 		player_cam = player.get_node_or_null("CameraPivot/Camera3D")
 	park_scene = get_parent().get_node_or_null("ParkCutscene")
+	hospital_scene = get_parent().get_node_or_null("HospitalCutscene")
 
 	_build_hud()
 	if player:
@@ -52,7 +54,7 @@ func _build_hud():
 	top_vbox.add_child(weapon_label)
 
 	objective_label = Label.new()
-	objective_label.text = "سکانس افتتاحیه: پارک"
+	objective_label.text = "سکانس سینمایی: پارک"
 	objective_label.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
 	top_vbox.add_child(objective_label)
 
@@ -170,7 +172,8 @@ func start_opening_cutscene():
 		{"name": "جواد (پارک)", "portrait": "res://assets/portraits/javad.jpg", "text": "آراد، رها! مواظب باشید زیاد دور نشید بابا..."},
 		{"name": "افراد یونس", "portrait": "res://assets/portraits/abolfazl.jpg", "text": "دستور یونس اینه! بچه‌ها رو سوار ماشین کنید، معطل نکنید!"},
 		{"name": "جواد (زخمی)", "portrait": "res://assets/portraits/javad.jpg", "text": "آخ... دست نزنید به بچه‌ها... محدثه..."},
-		{"name": "یونس (تماس تلفنی)", "portrait": "res://assets/portraits/younes.jpg", "text": "اگه آراد و رها رو سالم می‌خوای، مدارک رو بیار... وگرنه دیگه رنگشون رو نمی‌بینی!"},
+		{"name": "دکتر معراج (بیمارستان)", "portrait": "res://assets/portraits/meraj.jpg", "text": "محدثه خانم نگران نباشید، گلوله به نقاط حیاتی جواد نخورده، الان تحت مراقبته."},
+		{"name": "یونس (تماس تلفنی)", "portrait": "res://assets/portraits/younes.jpg", "text": "اگه آراد و رها رو سالم می‌خوای، مدارکی که دستت هست رو بیار... وگرنه دیگه رنگشون رو نمی‌بینی!"},
 		{"name": "محدثه", "portrait": "res://assets/portraits/mohaddeseh.jpg", "text": "قسم می‌خورم تک‌تک‌تون رو پیدا می‌کنم و بچه‌هام رو پس می‌گیرم!"}
 	]
 	current_line_idx = 0
@@ -196,11 +199,17 @@ func _show_dialogue_line():
 				park_scene.end_intro(player_cam)
 		return
 
-	if is_opening and park_scene and park_scene.has_method("set_stage"):
-		if current_line_idx == 1:
+	if is_opening:
+		if current_line_idx == 1 and park_scene and park_scene.has_method("set_stage"):
 			park_scene.set_stage(1)
-		elif current_line_idx == 2:
+		elif current_line_idx == 2 and park_scene and park_scene.has_method("set_stage"):
 			park_scene.set_stage(2)
+		elif current_line_idx == 3:
+			objective_label.text = "سکانس سینمایی: بیمارستان"
+			if park_scene:
+				park_scene.active = false
+			if hospital_scene and hospital_scene.has_method("activate"):
+				hospital_scene.activate()
 
 	dialogue_box.visible = true
 	var item = dialogue_lines[current_line_idx]
