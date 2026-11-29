@@ -30,15 +30,16 @@ jobs:
           unzip -q Godot_v4.4.1-stable_export_templates.tpz
           mv templates/* ~/.local/share/godot/export_templates/4.4.1.stable/
 
-      - name: Generate Debug Keystore
-        run: |
-          mkdir -p ~/.android
-          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore ~/.android/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
-
-      - name: Export Android APK
+      - name: Export & Sign Android APK
         run: |
           mkdir -p build
-          godot --headless --export-debug "Android" build/MothersPower3D.apk
+          godot --headless --export-debug "Android" build/unsigned.apk
+          
+          BUILD_TOOLS=$(find $ANDROID_HOME/build-tools -maxdepth 1 | sort -V | tail -n 1)
+          keytool -genkey -v -keystore release.keystore -alias motherspower -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=MothersPower,O=Game,C=IR"
+          
+          $BUILD_TOOLS/zipalign -v -p 4 build/unsigned.apk build/aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks release.keystore --ks-key-alias motherspower --ks-pass pass:123456 --key-pass pass:123456 --out build/MothersPower3D.apk build/aligned.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
