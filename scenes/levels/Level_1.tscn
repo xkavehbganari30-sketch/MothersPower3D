@@ -1,13 +1,14 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/hud_controller.gd" id="2_hud"]
 [ext_resource type="Script" path="res://scripts/enemy_ai.gd" id="3_enemy"]
 [ext_resource type="Script" path="res://scripts/character_builder.gd" id="4_char"]
+[ext_resource type="Script" path="res://scripts/park_cutscene.gd" id="5_park"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
-sky_top_color = Color(0.16, 0.22, 0.34, 1)
-sky_horizon_color = Color(0.55, 0.45, 0.38, 1)
+sky_top_color = Color(0.18, 0.28, 0.45, 1)
+sky_horizon_color = Color(0.62, 0.55, 0.48, 1)
 ground_horizon_color = Color(0.35, 0.3, 0.25, 1)
 
 [sub_resource type="Sky" id="Sky_1"]
@@ -50,6 +51,20 @@ size = Vector3(3.5, 1.4, 1.2)
 radius = 0.4
 height = 1.8
 
+[sub_resource type="StandardMaterial3D" id="Mat_Grass"]
+albedo_color = Color(0.16, 0.48, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_grass"]
+material = SubResource("Mat_Grass")
+size = Vector3(32, 0.4, 32)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wood"]
+albedo_color = Color(0.45, 0.26, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bench"]
+material = SubResource("Mat_Wood")
+size = Vector3(2.4, 0.5, 0.7)
+
 [node name="Level_1" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -58,6 +73,66 @@ environment = SubResource("Environment_1")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 18, 0)
 shadow_enabled = true
+
+[node name="ParkCutscene" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, 0)
+script = ExtResource("5_park")
+
+[node name="ParkGrass" type="MeshInstance3D" parent="ParkCutscene"]
+mesh = SubResource("BoxMesh_grass")
+
+[node name="ParkBench" type="MeshInstance3D" parent="ParkCutscene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 1.6)
+mesh = SubResource("BoxMesh_bench")
+
+[node name="CutsceneCamera" type="Camera3D" parent="ParkCutscene"]
+transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 2.5, 5.2)
+current = true
+
+[node name="Javad" type="Node3D" parent="ParkCutscene"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.2, 0.6)
+script = ExtResource("4_char")
+character_name = "جواد"
+portrait_path = "res://assets/portraits/javad.jpg"
+outfit_color = Color(0.2, 0.35, 0.55, 1)
+accent_color = Color(0.8, 0.8, 0.8, 1)
+has_weapon = false
+
+[node name="Kid_Arad" type="Node3D" parent="ParkCutscene"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.2, 0.2, -0.8)
+script = ExtResource("4_char")
+character_name = "آراد"
+portrait_path = "res://assets/portraits/kids.jpg"
+outfit_color = Color(0.85, 0.35, 0.15, 1)
+accent_color = Color(0.2, 0.5, 0.9, 1)
+character_scale = 0.62
+has_weapon = false
+
+[node name="Kid_Raha" type="Node3D" parent="ParkCutscene"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.2, 0.2, -0.8)
+script = ExtResource("4_char")
+character_name = "رها"
+portrait_path = "res://assets/portraits/kids.jpg"
+outfit_color = Color(0.85, 0.25, 0.55, 1)
+accent_color = Color(0.95, 0.8, 0.2, 1)
+character_scale = 0.58
+has_weapon = false
+
+[node name="Kidnapper1" type="Node3D" parent="ParkCutscene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.2, -6.5)
+script = ExtResource("4_char")
+character_name = "آدم‌ربا ۱"
+portrait_path = "res://assets/portraits/abolfazl.jpg"
+outfit_color = Color(0.12, 0.12, 0.12, 1)
+accent_color = Color(0.6, 0.1, 0.1, 1)
+
+[node name="Kidnapper2" type="Node3D" parent="ParkCutscene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.2, -6.5)
+script = ExtResource("4_char")
+character_name = "آدم‌ربا ۲"
+portrait_path = "res://assets/portraits/milad.jpg"
+outfit_color = Color(0.12, 0.12, 0.12, 1)
+accent_color = Color(0.6, 0.1, 0.1, 1)
 
 [node name="Ground" type="StaticBody3D" parent="."]
 

@@ -2,6 +2,8 @@ extends CanvasLayer
 
 @export var player_path: NodePath
 var player: Node
+var park_scene: Node
+var player_cam: Camera3D
 
 var health_bar: ProgressBar
 var weapon_label: Label
@@ -13,11 +15,16 @@ var portrait_tex: TextureRect
 
 var dialogue_lines: Array = []
 var current_line_idx: int = 0
+var is_opening: bool = true
 var level_finished: bool = false
 
 func _ready():
 	if player_path:
 		player = get_node_or_null(player_path)
+	if player:
+		player_cam = player.get_node_or_null("CameraPivot/Camera3D")
+	park_scene = get_parent().get_node_or_null("ParkCutscene")
+
 	_build_hud()
 	if player:
 		player.health_changed.connect(_on_health_changed)
@@ -45,18 +52,16 @@ func _build_hud():
 	top_vbox.add_child(weapon_label)
 
 	objective_label = Label.new()
-	objective_label.text = "ماموریت: نگهبانان را از سر راه بردار و معصوم را شکست بده"
+	objective_label.text = "سکانس افتتاحیه: پارک"
 	objective_label.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
 	top_vbox.add_child(objective_label)
 
-	# نشانه وسط صفحه
 	var crosshair = Label.new()
 	crosshair.text = "+"
 	crosshair.add_theme_font_size_override("font_size", 32)
 	crosshair.set_anchors_preset(Control.PRESET_CENTER)
 	add_child(crosshair)
 
-	# کنترلر حرکتی پایین سمت چپ (ریسپانسیو)
 	var move_root = Control.new()
 	move_root.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	move_root.offset_left = 25
@@ -70,7 +75,6 @@ func _build_hud():
 	_create_move_btn(move_root, "◄", Vector2(0, 65), Vector2(-1, 0))
 	_create_move_btn(move_root, "►", Vector2(130, 65), Vector2(1, 0))
 
-	# کنترلر مبارزه پایین سمت راست (ریسپانسیو)
 	var act_root = Control.new()
 	act_root.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	act_root.offset_right = -25
@@ -88,7 +92,6 @@ func _build_hud():
 			player.fire_weapon()
 	)
 
-	# پنل دیالوگ سینمایی پایین صفحه
 	dialogue_box = PanelContainer.new()
 	dialogue_box.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	dialogue_box.offset_left = 240
@@ -160,15 +163,21 @@ func _on_enemy_died(_node, was_boss: bool):
 		start_ending_cutscene()
 
 func start_opening_cutscene():
+	is_opening = true
+	if park_scene and park_scene.has_method("start_intro"):
+		park_scene.start_intro()
 	dialogue_lines = [
 		{"name": "جواد (پارک)", "portrait": "res://assets/portraits/javad.jpg", "text": "آراد، رها! مواظب باشید زیاد دور نشید بابا..."},
-		{"name": "یونس (تماس تلفنی)", "portrait": "res://assets/portraits/younes.jpg", "text": "اگه آراد و رها رو سالم می‌خوای، مدارکی که دستت هست رو بیار... وگرنه دیگه رنگشون رو نمی‌بینی!"},
+		{"name": "افراد یونس", "portrait": "res://assets/portraits/abolfazl.jpg", "text": "دستور یونس اینه! بچه‌ها رو سوار ماشین کنید، معطل نکنید!"},
+		{"name": "جواد (زخمی)", "portrait": "res://assets/portraits/javad.jpg", "text": "آخ... دست نزنید به بچه‌ها... محدثه..."},
+		{"name": "یونس (تماس تلفنی)", "portrait": "res://assets/portraits/younes.jpg", "text": "اگه آراد و رها رو سالم می‌خوای، مدارک رو بیار... وگرنه دیگه رنگشون رو نمی‌بینی!"},
 		{"name": "محدثه", "portrait": "res://assets/portraits/mohaddeseh.jpg", "text": "قسم می‌خورم تک‌تک‌تون رو پیدا می‌کنم و بچه‌هام رو پس می‌گیرم!"}
 	]
 	current_line_idx = 0
 	_show_dialogue_line()
 
 func start_ending_cutscene():
+	is_opening = false
 	dialogue_lines = [
 		{"name": "معصوم", "portrait": "res://assets/portraits/younes.jpg", "text": "دیر رسیدی... یونس بچه‌ها رو به سمت مرز برده!"},
 		{"name": "سوده", "portrait": "res://assets/portraits/soudeh.jpg", "text": "محدثه! رد ماشین یونس رو تو جاده کوهستانی زدیم، آماده حرکت شو!"},
@@ -180,7 +189,19 @@ func start_ending_cutscene():
 func _show_dialogue_line():
 	if current_line_idx >= dialogue_lines.size():
 		dialogue_box.visible = false
+		if is_opening:
+			is_opening = false
+			objective_label.text = "ماموریت: نگهبانان را از سر راه بردار و معصوم را شکست بده"
+			if park_scene and park_scene.has_method("end_intro"):
+				park_scene.end_intro(player_cam)
 		return
+
+	if is_opening and park_scene and park_scene.has_method("set_stage"):
+		if current_line_idx == 1:
+			park_scene.set_stage(1)
+		elif current_line_idx == 2:
+			park_scene.set_stage(2)
+
 	dialogue_box.visible = true
 	var item = dialogue_lines[current_line_idx]
 	speaker_label.text = item["name"]
